@@ -3,81 +3,74 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Knock Knock</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <title>Let me come in, please</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Kalam (handwritten) & Plus Jakarta Sans (clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
   <style>
     :root {
-      --bg: #faf6f0;
-      --card: #fffdf9;
-      --ink: #2c2623;
-      --muted: #6f645d;
-      --accent: #b86f52;
-      --accent-dark: #94553c;
-      --line: #e8ddd1;
+      --bg-start: #FAF6F0;
+      --bg-end: #EFE7DC;
+      --ink: #2C2520;
+      --muted: #786C62;
+      --accent: #C88A65;
+      --accent-dark: #A96B47;
+      --paper: #FFFDF9;
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
+      margin: 0;
+      padding: 0;
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      background: radial-gradient(circle at top, #fffbf5 0%, var(--bg) 60%, #efe6db 100%);
-      color: var(--ink);
       font-family: 'Plus Jakarta Sans', sans-serif;
-    }
-
-    .app {
-      position: relative;
-      width: 100%;
-      max-width: 440px;
-      height: 100dvh;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .mute-btn {
-      position: fixed;
-      top: 16px;
-      right: 16px;
-      z-index: 50;
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: 1px solid var(--line);
-      background: rgba(255, 253, 249, 0.85);
-      backdrop-filter: blur(6px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
       color: var(--ink);
-      box-shadow: 0 4px 12px rgba(44, 38, 35, 0.06);
+      background: linear-gradient(155deg, var(--bg-start) 0%, var(--bg-end) 100%);
     }
 
+    .font-hand {
+      font-family: 'Kalam', cursive;
+    }
+
+    /* Ambient floating dust motes */
+    .mote {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 245, 225, 0.85) 0%, rgba(255, 245, 225, 0) 70%);
+      pointer-events: none;
+      animation: floatMote var(--dur, 12s) ease-in-out infinite alternate;
+      opacity: var(--op, 0.5);
+    }
+
+    @keyframes floatMote {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(var(--dx, 18px), var(--dy, -26px)) scale(1.15); }
+      100% { transform: translate(calc(var(--dx, 18px) * -0.6), calc(var(--dy, -26px) * 1.4)) scale(0.9); }
+    }
+
+    /* Scene Transitions */
     .scene {
       position: absolute;
       inset: 0;
-      padding: 24px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-align: center;
+      padding: 20px;
       opacity: 0;
       pointer-events: none;
-      transform: translateY(18px) scale(0.98);
-      transition: opacity 0.6s ease, transform 0.6s ease;
+      transform: translateY(16px) scale(0.985);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .scene.active {
@@ -86,185 +79,138 @@
       transform: translateY(0) scale(1);
     }
 
-    /* Scene 1: Door & Boy */
-    .door-stage {
-      position: relative;
-      width: 220px;
+    /* 3D Wooden Door */
+    .door-frame {
+      perspective: 1000px;
+      width: 210px;
       height: 290px;
-      perspective: 900px;
-      margin-bottom: 24px;
+      position: relative;
+      border-radius: 110px 110px 8px 8px;
+      background: linear-gradient(180deg, #FFF3D1 0%, #FFE2A8 100%);
+      box-shadow:
+        inset 0 0 35px rgba(235, 165, 70, 0.45),
+        0 20px 45px rgba(60, 42, 28, 0.14);
+      border: 8px solid #D9C8B8;
       cursor: pointer;
     }
 
-    .door-frame {
+    .door-light-spill {
       position: absolute;
       inset: 0;
-      background: #2f2622;
-      border-radius: 14px 14px 4px 4px;
-      padding: 10px 10px 0;
-      box-shadow: 0 20px 40px rgba(44, 38, 35, 0.16);
-      overflow: hidden;
-    }
-
-    .door-inside {
-      width: 100%;
-      height: 100%;
-      background: radial-gradient(circle at center, #fff2dc 0%, #e7d2b8 100%);
-      border-radius: 6px 6px 0 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Caveat', cursive;
-      font-size: 24px;
-      color: #6b4e3d;
+      border-radius: 102px 102px 2px 2px;
+      background: radial-gradient(circle at 50% 45%, #FFFBF0 0%, #FFE6B0 60%, rgba(255, 220, 150, 0.4) 100%);
+      opacity: 0;
+      transition: opacity 0.9s ease;
     }
 
     .door-panel {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      right: 10px;
-      bottom: 0;
-      background: linear-gradient(145deg, #6d4c3d 0%, #4e3428 100%);
-      border-radius: 6px 6px 0 0;
+      inset: 0;
+      border-radius: 102px 102px 2px 2px;
+      background: linear-gradient(145deg, #B58763 0%, #8C6242 55%, #734E33 100%);
       transform-origin: left center;
-      transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      box-shadow: inset -2px 0 6px rgba(0, 0, 0, 0.18);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      border-right: 2px solid #3c271e;
+      overflow: hidden;
     }
 
     .door-panel::before {
-      content: "";
+      content: '';
       position: absolute;
       inset: 16px;
-      border: 1.5px solid rgba(255, 232, 209, 0.18);
-      border-radius: 4px;
+      border-radius: 86px 86px 4px 4px;
+      border: 1.5px solid rgba(255, 238, 215, 0.22);
       pointer-events: none;
     }
 
-    .door-knob {
+    .door-frame.open .door-panel {
+      transform: rotateY(-78deg);
+    }
+
+    .door-frame.open .door-light-spill {
+      opacity: 1;
+    }
+
+    /* Gentle knock pulse */
+    @keyframes knockPulse {
+      0%, 100% { transform: scale(1); }
+      45% { transform: scale(1.025); }
+      55% { transform: scale(0.99); }
+      65% { transform: scale(1.02); }
+    }
+
+    .knock-hint {
+      animation: knockPulse 2.8s ease-in-out infinite;
+    }
+
+    /* Ripple on tap */
+    .ripple-ring {
       position: absolute;
-      right: 16px;
-      top: 52%;
-      width: 14px;
-      height: 14px;
+      width: 64px;
+      height: 64px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #f5d89a, #b88b43);
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
-    }
-
-    .door-note {
-      background: #fff9f0;
-      color: var(--ink);
-      font-family: 'Caveat', cursive;
-      font-size: 22px;
-      line-height: 1.15;
-      padding: 10px 14px;
-      border-radius: 6px;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
-      transform: rotate(-2deg);
-    }
-
-    .door-stage.open .door-panel {
-      transform: rotateY(-108deg);
-    }
-
-    .boy-outside {
-      position: absolute;
-      bottom: -8px;
-      right: -28px;
-      width: 112px;
-      height: 150px;
+      border: 2px solid rgba(255, 244, 224, 0.75);
       pointer-events: none;
-      transition: transform 0.6s ease, opacity 0.6s ease;
+      animation: rippleOut 0.7s ease-out forwards;
     }
 
-    .door-stage.open .boy-outside {
-      transform: translateX(-40px) scale(0.92);
-      opacity: 0;
+    @keyframes rippleOut {
+      from { transform: translate(-50%, -50%) scale(0.4); opacity: 0.9; }
+      to { transform: translate(-50%, -50%) scale(2.2); opacity: 0; }
     }
 
-    .hint {
-      font-size: 13px;
-      color: var(--muted);
-      letter-spacing: 0.03em;
-      animation: pulse 2s ease-in-out infinite;
+    /* Boy gentle breathing / sad sway */
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
     }
 
-    @keyframes pulse {
-      0%, 100% { opacity: 0.55; }
-      50% { opacity: 1; }
+    .boy-bob {
+      animation: gentleBob 3.4s ease-in-out infinite;
     }
 
-    /* Scene 2: Entering & Letter */
+    /* Envelope animation */
     .envelope-wrap {
       cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
+      transition: transform 0.35s ease;
+    }
+    .envelope-wrap:hover, .envelope-wrap:active {
+      transform: translateY(-4px) scale(1.04);
     }
 
-    .envelope-card {
-      width: 240px;
-      height: 148px;
-      background: #f5ebe0;
-      border: 1px solid #e3d5c5;
-      border-radius: 12px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 16px 32px rgba(44, 38, 35, 0.1);
-      transition: transform 0.3s ease;
+    .env-flap {
+      transform-origin: top center;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .envelope-card:active {
-      transform: scale(0.97);
+    .envelope-wrap.opening .env-flap {
+      transform: rotateX(175deg);
     }
 
-    .seal {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: var(--accent);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      box-shadow: 0 6px 14px rgba(184, 111, 82, 0.35);
-    }
-
-    /* Scene 3: Letter Card */
+    /* Paper Letter Card */
     .letter-card {
-      width: 100%;
-      background: var(--card);
-      border: 1px solid var(--line);
+      background: var(--paper);
+      background-image:
+        radial-gradient(rgba(180, 155, 130, 0.08) 1px, transparent 0),
+        linear-gradient(180deg, rgba(255, 252, 245, 0.96) 0%, rgba(249, 242, 232, 0.98) 100%);
+      background-size: 18px 18px, 100% 100%;
+      box-shadow:
+        0 18px 45px rgba(72, 52, 34, 0.11),
+        0 2px 8px rgba(72, 52, 34, 0.05),
+        inset 0 0 0 1px rgba(210, 190, 168, 0.45);
       border-radius: 18px;
-      padding: 28px 22px;
-      box-shadow: 0 18px 40px rgba(44, 38, 35, 0.08);
-      text-align: left;
-    }
-
-    .letter-text {
-      font-family: 'Caveat', cursive;
-      font-size: 25px;
-      line-height: 1.45;
-      color: var(--ink);
-      min-height: 210px;
-      margin-bottom: 22px;
+      position: relative;
     }
 
     .letter-line {
       opacity: 0;
-      transform: translateY(6px);
-      transition: opacity 0.65s ease, transform 0.65s ease;
-      margin-bottom: 12px;
+      transform: translateY(8px);
+      transition: opacity 0.85s ease, transform 0.85s ease;
     }
 
     .letter-line.show {
@@ -272,300 +218,808 @@
       transform: translateY(0);
     }
 
-    .btn-group {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      width: 100%;
-      opacity: 0;
+    /* Warm light rays for Scene 2 */
+    .light-rays {
+      position: absolute;
+      top: -10%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 140%;
+      height: 75%;
+      background: conic-gradient(from 180deg at 50% 0%, transparent 0deg, rgba(255, 238, 196, 0.32) 18deg, transparent 36deg, rgba(255, 238, 196, 0.25) 54deg, transparent 72deg);
       pointer-events: none;
-      transition: opacity 0.5s ease;
+      filter: blur(8px);
+      opacity: 0.7;
     }
 
-    .btn-group.show {
-      opacity: 1;
-      pointer-events: auto;
+    /* Punishment cards */
+    .punish-card {
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      border: 1.5px solid #E5D9CA;
+      background: rgba(255, 253, 249, 0.88);
+    }
+    .punish-card:hover {
+      border-color: var(--accent);
+      background: #FFFBF4;
+      transform: translateY(-2px);
+    }
+    .punish-card.selected {
+      border-color: var(--accent-dark);
+      background: linear-gradient(135deg, #FFF7EC 0%, #FBEBD8 100%);
+      box-shadow: 0 8px 20px rgba(180, 120, 75, 0.16);
     }
 
-    .btn {
-      width: 100%;
-      border: none;
-      border-radius: 12px;
-      padding: 14px 16px;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.15s ease, background 0.2s ease;
+    /* Confetti / Heart petals canvas */
+    #petal-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
     }
 
-    .btn:active {
-      transform: scale(0.98);
+    /* Soft Scrollbar for very short screens */
+    .letter-scroll {
+      max-height: 62dvh;
+      overflow-y: auto;
+      scrollbar-width: none;
     }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-      box-shadow: 0 8px 18px rgba(184, 111, 82, 0.25);
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-dark);
-    }
-
-    .btn-secondary {
-      background: #f3ece3;
-      color: var(--ink);
-      border: 1px solid var(--line);
-    }
-
-    /* Endings */
-    .end-card {
-      width: 100%;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 32px 24px;
-      box-shadow: 0 18px 40px rgba(44, 38, 35, 0.08);
-    }
-
-    .end-title {
-      font-family: 'Caveat', cursive;
-      font-size: 36px;
-      color: var(--ink);
-      margin-bottom: 10px;
-    }
-
-    .end-sub {
-      font-size: 14px;
-      line-height: 1.6;
-      color: var(--muted);
-      margin-bottom: 20px;
-    }
-
-    .punish-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .confirmed-box {
-      margin-top: 16px;
-      padding: 14px;
-      background: #f8f1e8;
-      border: 1px dashed var(--accent);
-      border-radius: 12px;
-      font-size: 14px;
-      color: var(--ink);
+    .letter-scroll::-webkit-scrollbar {
       display: none;
-    }
-
-    .confirmed-box.show {
-      display: block;
     }
   </style>
 </head>
-<body>
-  <button class="mute-btn" id="muteBtn" aria-label="Toggle music">
-    <svg id="soundOnIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
-      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-    </svg>
-    <svg id="soundOffIcon" style="display:none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<body class="relative select-none">
+
+  <!-- Ambient Floating Dust Motes Container -->
+  <div id="motes-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+  <!-- Confetti / Petal Canvas for Happy Ending -->
+  <canvas id="petal-canvas"></canvas>
+
+  <!-- Top-Right Mute / Unmute Audio Toggle -->
+  <button id="audio-toggle" aria-label="Toggle background music"
+    class="fixed top-4 right-4 z-50 w-10 h-10 rounded-full bg-white/75 backdrop-blur-md border border-[#E2D6C8] shadow-sm flex items-center justify-center text-[#5A4E45] hover:bg-white transition active:scale-95">
+    <!-- Muted Icon (default until started) -->
+    <svg id="icon-muted" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
       <line x1="23" y1="9" x2="17" y2="15"></line>
       <line x1="17" y1="9" x2="23" y2="15"></line>
     </svg>
+    <!-- Playing Icon -->
+    <svg id="icon-playing" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+    </svg>
   </button>
 
-  <main class="app">
-    <!-- Scene 1: Door -->
-    <section class="scene active" id="scene1">
-      <div class="door-stage" id="doorStage">
-        <div class="door-frame">
-          <div class="door-inside">Thank you...</div>
+  <!-- ==================== SCENE 1: THE KNOCK ==================== -->
+  <section id="scene-1" class="scene active z-10">
+    <div class="w-full max-w-sm flex flex-col items-center text-center">
+      
+      <!-- Top Prompt -->
+      <p class="text-xs uppercase tracking-[0.22em] text-[#9A8B7E] font-medium mb-2">A quiet knock</p>
+      <h1 class="font-hand text-3xl sm:text-4xl text-[#3A3028] mb-7">
+        "Let me come in, please."
+      </h1>
+
+      <!-- Interactive Door + Boy SVG Composition -->
+      <div class="relative flex items-end justify-center w-full h-[300px]">
+        
+        <!-- 3D Wooden Door -->
+        <div id="door" class="door-frame knock-hint" role="button" tabindex="0" aria-label="Open the door">
+          <div class="door-light-spill"></div>
           <div class="door-panel">
-            <div class="door-note">Let me come in,<br />please?</div>
-            <div class="door-knob"></div>
+            <!-- Door subtle wood panels -->
+            <div class="w-28 h-24 rounded-t-full border border-[#F5E6D3]/20 mb-4 bg-black/5"></div>
+            <div class="w-28 h-24 rounded border border-[#F5E6D3]/20 bg-black/5"></div>
+            <!-- Brass Knob -->
+            <div class="absolute right-5 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-gradient-to-br from-[#F2D194] to-[#B08346] shadow-md"></div>
+            <!-- Tiny sign on door -->
+            <div class="absolute top-12 px-3 py-1 rounded-full bg-[#FAF2E6]/90 text-[#6B5440] text-[10px] font-semibold tracking-wide shadow-sm">
+              Tap to open
+            </div>
           </div>
         </div>
-        <!-- Boy in black hoodie SVG -->
-        <svg class="boy-outside" viewBox="0 0 120 160" fill="none">
-          <ellipse cx="60" cy="150" rx="34" ry="7" fill="rgba(44,38,35,0.14)"/>
-          <path d="M36 74 C36 52, 84 52, 84 74 L88 128 C88 134, 32 134, 32 128 Z" fill="#1d1d20"/>
-          <path d="M40 70 C40 42, 80 42, 80 70 L84 86 L36 86 Z" fill="#232327"/>
-          <circle cx="60" cy="60" r="19" fill="#f1c8a6"/>
-          <path d="M41 56 C44 41, 76 41, 79 56 C72 48, 48 48, 41 56 Z" fill="#18181b"/>
-          <circle cx="53" cy="61" r="1.8" fill="#2b2623"/>
-          <circle cx="67" cy="61" r="1.8" fill="#2b2623"/>
-          <path d="M54 70 Q60 66 66 70" stroke="#7a533e" stroke-width="1.8" stroke-linecap="round" fill="none"/>
-          <rect x="44" y="128" width="12" height="22" rx="5" fill="#2b2b30"/>
-          <rect x="64" y="128" width="12" height="22" rx="5" fill="#2b2b30"/>
+
+        <!-- Cute Boy in Black Hoodie (Outside, slightly sad) -->
+        <div class="boy-bob -ml-14 z-20 pointer-events-none drop-shadow-md">
+          <svg width="118" height="168" viewBox="0 0 120 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Soft ground shadow -->
+            <ellipse cx="60" cy="160" rx="34" ry="6" fill="rgba(60,42,28,0.14)"/>
+            <!-- Shoes -->
+            <rect x="38" y="146" width="18" height="11" rx="5" fill="#2A2929"/>
+            <rect x="64" y="146" width="18" height="11" rx="5" fill="#2A2929"/>
+            <!-- Jeans -->
+            <path d="M42 114 L40 148 H56 L58 122 L62 122 L64 148 H80 L78 114 Z" fill="#46505C"/>
+            <!-- Black Hoodie Body -->
+            <path d="M32 76 C32 62 44 56 60 56 C76 56 88 62 88 76 L85 120 C85 124 81 126 77 126 H43 C39 126 35 124 35 120 Z" fill="#222326"/>
+            <!-- Hoodie pocket -->
+            <path d="M45 102 H75 L78 118 H42 Z" fill="#1B1C1E" opacity="0.9"/>
+            <!-- Hoodie strings -->
+            <path d="M53 68 Q52 80 54 88" stroke="#E8E1D9" stroke-width="2" stroke-linecap="round"/>
+            <path d="M67 68 Q68 80 66 88" stroke="#E8E1D9" stroke-width="2" stroke-linecap="round"/>
+            <!-- Left arm tucked -->
+            <path d="M34 72 C24 84 26 104 38 108" stroke="#222326" stroke-width="14" stroke-linecap="round"/>
+            <!-- Right arm slightly raised knocking -->
+            <path d="M84 72 C98 76 104 82 108 74" stroke="#222326" stroke-width="13" stroke-linecap="round"/>
+            <!-- Hand knocking -->
+            <circle cx="110" cy="72" r="6" fill="#F2D1B8"/>
+            <!-- Hood behind head -->
+            <path d="M30 56 C28 30 42 14 60 14 C78 14 92 30 90 56 C86 64 34 64 30 56Z" fill="#1A1B1D"/>
+            <!-- Face -->
+            <circle cx="60" cy="44" r="21" fill="#F4D5BC"/>
+            <!-- Hair tuft -->
+            <path d="M41 36 C42 22 52 19 61 20 C71 21 79 26 79 36 C73 30 66 28 60 31 C53 28 46 31 41 36Z" fill="#2A2421"/>
+            <!-- Sad eyebrows -->
+            <path d="M48 39 L55 37" stroke="#3D312B" stroke-width="2" stroke-linecap="round"/>
+            <path d="M72 39 L65 37" stroke="#3D312B" stroke-width="2" stroke-linecap="round"/>
+            <!-- Soft apologetic eyes -->
+            <circle cx="52" cy="45" r="2.6" fill="#2E2520"/>
+            <circle cx="68" cy="45" r="2.6" fill="#2E2520"/>
+            <circle cx="51.2" cy="44" r="0.8" fill="#FFFFFF"/>
+            <circle cx="67.2" cy="44" r="0.8" fill="#FFFFFF"/>
+            <!-- Soft blush -->
+            <ellipse cx="46" cy="50" rx="3.5" ry="2" fill="#E8A695" opacity="0.45"/>
+            <ellipse cx="74" cy="50" rx="3.5" ry="2" fill="#E8A695" opacity="0.45"/>
+            <!-- Small sad mouth -->
+            <path d="M55 54 Q60 50.5 65 54" stroke="#7A5648" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Helper caption -->
+      <p class="mt-6 text-sm text-[#7D6F63]">
+        Tap the door to let him in
+      </p>
+      <p class="mt-1.5 text-[11px] text-[#A99B8E]">
+        (Music starts gently on your first tap)
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== SCENE 2: ENTERING & LETTER ==================== -->
+  <section id="scene-2" class="scene z-10">
+    <div class="light-rays"></div>
+    <div class="w-full max-w-md flex flex-col items-center text-center relative z-10">
+      
+      <p class="text-xs uppercase tracking-[0.22em] text-[#9A8B7E] font-medium mb-1">He stepped inside</p>
+      <h2 class="font-hand text-3xl text-[#3A3028] mb-5">
+        "He brought something for you..."
+      </h2>
+
+      <!-- Boy & Girl Facing Each Other SVG -->
+      <div class="w-full flex items-end justify-center gap-1 sm:gap-3 mb-4">
+        
+        <!-- Boy holding out hand (Black hoodie) -->
+        <div class="boy-bob">
+          <svg width="128" height="170" viewBox="0 0 130 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="60" cy="160" rx="32" ry="6" fill="rgba(60,42,28,0.12)"/>
+            <rect x="38" y="146" width="17" height="11" rx="5" fill="#2A2929"/>
+            <rect x="63" y="146" width="17" height="11" rx="5" fill="#2A2929"/>
+            <path d="M42 114 L40 148 H55 L58 122 L62 122 L64 148 H79 L77 114 Z" fill="#46505C"/>
+            <path d="M32 76 C32 62 44 56 60 56 C76 56 88 62 88 76 L85 120 C85 124 81 126 77 126 H43 C39 126 35 124 35 120 Z" fill="#222326"/>
+            <path d="M53 68 Q52 80 54 88" stroke="#E8E1D9" stroke-width="2" stroke-linecap="round"/>
+            <path d="M67 68 Q68 80 66 88" stroke="#E8E1D9" stroke-width="2" stroke-linecap="round"/>
+            <!-- Extended right arm offering envelope -->
+            <path d="M84 74 C98 82 108 86 116 84" stroke="#222326" stroke-width="13" stroke-linecap="round"/>
+            <circle cx="118" cy="84" r="6" fill="#F4D5BC"/>
+            <!-- Head -->
+            <path d="M30 56 C28 30 42 14 60 14 C78 14 92 30 90 56 C86 64 34 64 30 56Z" fill="#1A1B1D"/>
+            <circle cx="60" cy="44" r="21" fill="#F4D5BC"/>
+            <path d="M41 36 C42 22 52 19 61 20 C71 21 79 26 79 36 C73 30 66 28 60 31 C53 28 46 31 41 36Z" fill="#2A2421"/>
+            <!-- Soft hopeful eyes -->
+            <circle cx="54" cy="45" r="2.4" fill="#2E2520"/>
+            <circle cx="69" cy="45" r="2.4" fill="#2E2520"/>
+            <circle cx="53.3" cy="44.2" r="0.8" fill="#FFFFFF"/>
+            <circle cx="68.3" cy="44.2" r="0.8" fill="#FFFFFF"/>
+            <path d="M57 53 Q62 54.5 66 52.5" stroke="#7A5648" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+
+        <!-- Cute Girl Minimalist Character -->
+        <div class="mb-1">
+          <svg width="112" height="162" viewBox="0 0 112 162" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="56" cy="153" rx="28" ry="5.5" fill="rgba(60,42,28,0.1)"/>
+            <!-- Shoes -->
+            <rect x="38" y="140" width="14" height="10" rx="5" fill="#8C6D59"/>
+            <rect x="60" y="140" width="14" height="10" rx="5" fill="#8C6D59"/>
+            <!-- Soft beige sweater dress -->
+            <path d="M36 72 C36 60 45 55 56 55 C67 55 76 60 76 72 L84 128 C84 134 78 138 72 138 H40 C34 138 28 134 28 128 Z" fill="#D9B79C"/>
+            <!-- Long dark hair back -->
+            <path d="M31 44 C28 65 26 84 32 94 C42 98 70 98 80 94 C86 84 84 65 81 44 C80 22 69 14 56 14 C43 14 32 22 31 44Z" fill="#3B2E29"/>
+            <!-- Face -->
+            <circle cx="56" cy="43" r="19" fill="#F6DAC4"/>
+            <!-- Hair bangs -->
+            <path d="M37 40 C39 24 52 20 62 23 C69 25 74 31 75 40 C69 32 60 31 54 34 C47 31 41 34 37 40Z" fill="#3B2E29"/>
+            <!-- Calm gentle eyes -->
+            <circle cx="49" cy="44" r="2.2" fill="#2E2520"/>
+            <circle cx="63" cy="44" r="2.2" fill="#2E2520"/>
+            <ellipse cx="43" cy="49" rx="3" ry="1.8" fill="#E8A695" opacity="0.4"/>
+            <ellipse cx="69" cy="49" rx="3" ry="1.8" fill="#E8A695" opacity="0.4"/>
+            <!-- Neutral tiny smile -->
+            <path d="M52 52 Q56 53 60 52" stroke="#8A5E50" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Interactive Sealed Envelope -->
+      <div id="envelope" class="envelope-wrap relative mt-1" role="button" tabindex="0" aria-label="Open the letter">
+        <svg width="168" height="114" viewBox="0 0 168 114" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-lg">
+          <!-- Envelope body -->
+          <rect x="4" y="10" width="160" height="98" rx="10" fill="#FFFDF8" stroke="#E2D3C1" stroke-width="2"/>
+          <!-- Side fold lines -->
+          <path d="M8 104 L84 56 L160 104" fill="#F7EFE4" stroke="#E2D3C1" stroke-width="1.5"/>
+          <!-- Top Flap -->
+          <g class="env-flap">
+            <path d="M6 12 L84 66 L162 12 Z" fill="#F2E6D6" stroke="#DFCEBA" stroke-width="1.5" stroke-linejoin="round"/>
+            <!-- Wax Seal -->
+            <circle cx="84" cy="58" r="13" fill="#C88A65"/>
+            <circle cx="84" cy="58" r="10" fill="#B57652"/>
+            <!-- Tiny heart inside seal -->
+            <path d="M84 62.5 C84 62.5 79 59.2 79 56.2 C79 54.5 80.3 53.5 81.8 53.5 C82.8 53.5 83.6 54.1 84 54.9 C84.4 54.1 85.2 53.5 86.2 53.5 C87.7 53.5 89 54.5 89 56.2 C89 59.2 84 62.5 84 62.5Z" fill="#FFF5E9"/>
+          </g>
+        </svg>
+        <p class="mt-3 text-sm font-medium text-[#6C5D52] animate-pulse">Tap the envelope to read</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCENE 3: THE LETTER ==================== -->
+  <section id="scene-3" class="scene z-10">
+    <div class="w-full max-w-md flex flex-col items-center">
+      
+      <!-- Textured Letter Card -->
+      <div id="letter-box" class="letter-card w-full p-6 sm:p-8 letter-scroll cursor-pointer" title="Tap to reveal full letter">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#EAE0D2]">
+          <span class="text-[11px] uppercase tracking-[0.2em] text-[#A29182] font-semibold">Day 17 Note</span>
+          <span id="tap-skip-hint" class="text-[11px] text-[#B5A495]">Tap to read faster</span>
+        </div>
+
+        <div id="letter-content" class="font-hand text-[20px] sm:text-[22px] leading-[1.65] text-[#352B24] space-y-3.5">
+          <p class="letter-line">
+            17 din pata nahi kaise nikal gaye... humne mazak kiya, lade, aapne daanta bhi aur maine aapki har baat suni.
+          </p>
+          <p class="letter-line">
+            Ek cheez genuinely puchni thi—kya main sach mein itna bura hoon ki aapko lage ki mere jaise kisi par trust nahi kiya ja sakta?
+          </p>
+          <p class="letter-line">
+            Wo bas ek friendly roast tha, mera intention aapko hurt karne ka bilkul nahi tha.
+          </p>
+          <p class="letter-line">
+            Phir bhi, galti meri hi thi jo flow mein bol gaya.
+          </p>
+          <p class="letter-line text-[#7A4E34] font-semibold">
+            I honestly don't want to lose this bond.
+          </p>
+          <p class="letter-line text-[24px] sm:text-[26px] text-[#2C2520] pt-1">
+            Dil se sorry.
+          </p>
+        </div>
+      </div>
+
+      <!-- Action Buttons (fade in after letter finishes) -->
+      <div id="decision-buttons" class="w-full mt-5 flex flex-col gap-3 opacity-0 translate-y-4 pointer-events-none transition-all duration-700 ease-out">
+        <button id="btn-accept"
+          class="w-full py-3.5 px-5 rounded-2xl bg-[#C88A65] hover:bg-[#B87B56] text-white font-semibold text-sm sm:text-base shadow-md shadow-[#C88A65]/25 transition active:scale-[0.98]">
+          Accept Apology (Maaf kar do)
+        </button>
+        <button id="btn-punish"
+          class="w-full py-3.5 px-5 rounded-2xl bg-white/85 hover:bg-white text-[#57493E] border border-[#DFD2C3] font-medium text-sm sm:text-base shadow-sm transition active:scale-[0.98]">
+          Give him a punishment
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCENE 4A: HAPPY ENDING ==================== -->
+  <section id="scene-4a" class="scene z-10">
+    <div class="w-full max-w-sm flex flex-col items-center text-center">
+      
+      <!-- Happy Relieved Boy SVG -->
+      <div class="boy-bob mb-4">
+        <svg width="142" height="175" viewBox="0 0 130 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Warm halo -->
+          <circle cx="65" cy="60" r="50" fill="rgba(255, 224, 166, 0.35)"/>
+          <ellipse cx="65" cy="160" rx="34" ry="6" fill="rgba(60,42,28,0.12)"/>
+          <rect x="43" y="146" width="17" height="11" rx="5" fill="#2A2929"/>
+          <rect x="68" y="146" width="17" height="11" rx="5" fill="#2A2929"/>
+          <path d="M47 114 L45 148 H60 L63 122 L67 122 L69 148 H84 L82 114 Z" fill="#46505C"/>
+          <path d="M37 76 C37 62 49 56 65 56 C81 56 93 62 93 76 L90 120 C90 124 86 126 82 126 H48 C44 126 40 124 40 120 Z" fill="#222326"/>
+          <path d="M58 68 Q57 80 59 88" stroke="#E8E1D9" stroke-width="2" stroke-linecap="round"/>
+          <path d="M72 68 Q73 80 71 88" stroke="#E8E1D9" stroke-width="2" stroke-linecap="round"/>
+          <!-- Head -->
+          <path d="M35 56 C33 30 47 14 65 14 C83 14 97 30 95 56 C91 64 39 64 35 56Z" fill="#1A1B1D"/>
+          <circle cx="65" cy="44" r="21" fill="#F4D5BC"/>
+          <path d="M46 36 C47 22 57 19 66 20 C76 21 84 26 84 36 C78 30 71 28 65 31 C58 28 51 31 46 36Z" fill="#2A2421"/>
+          <!-- Happy curved eyes -->
+          <path d="M53 45 Q57 41 61 45" stroke="#2E2520" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          <path d="M69 45 Q73 41 77 45" stroke="#2E2520" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          <!-- Warm blush -->
+          <ellipse cx="50" cy="50" rx="4" ry="2.2" fill="#E89C8A" opacity="0.55"/>
+          <ellipse cx="80" cy="50" rx="4" ry="2.2" fill="#E89C8A" opacity="0.55"/>
+          <!-- Big relieved smile -->
+          <path d="M58 53 Q65 60 72 53" stroke="#7A5648" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          <!-- Small floating heart -->
+          <path d="M104 28 C104 28 96 22.8 96 18 C96 15.2 98.2 13.5 100.5 13.5 C102.2 13.5 103.4 14.5 104 15.7 C104.6 14.5 105.8 13.5 107.5 13.5 C109.8 13.5 112 15.2 112 18 C112 22.8 104 28 104 28Z" fill="#D9836A"/>
         </svg>
       </div>
-      <p class="hint">Tap the door to open</p>
-    </section>
 
-    <!-- Scene 2: Handing the Letter -->
-    <section class="scene" id="scene2">
-      <svg width="110" height="120" viewBox="0 0 120 140" fill="none" style="margin-bottom: 12px;">
-        <path d="M36 74 C36 52, 84 52, 84 74 L88 124 C88 130, 32 130, 32 124 Z" fill="#1d1d20"/>
-        <circle cx="60" cy="54" r="19" fill="#f1c8a6"/>
-        <path d="M41 50 C44 35, 76 35, 79 50 C72 42, 48 42, 41 50 Z" fill="#18181b"/>
-        <circle cx="53" cy="55" r="1.8" fill="#2b2623"/>
-        <circle cx="67" cy="55" r="1.8" fill="#2b2623"/>
-        <path d="M55 64 Q60 61 65 64" stroke="#7a533e" stroke-width="1.8" stroke-linecap="round" fill="none"/>
-      </svg>
-      <p style="font-size:14px; color:var(--muted); margin-bottom:18px;">I brought something for you.</p>
-      <div class="envelope-wrap" id="envelopeBtn">
-        <div class="envelope-card">
-          <div class="seal">✉</div>
-        </div>
-        <span class="hint">Tap to read the letter</span>
-      </div>
-    </section>
+      <h2 class="font-hand text-3xl sm:text-4xl text-[#2F2620] mb-3">
+        Thank you for forgiving me.
+      </h2>
+      <p class="text-sm sm:text-base text-[#6D5F53] leading-relaxed mb-8 px-2">
+        Main promise karta hoon aage se dhyan rakhunga. Ab smile kar do please?
+      </p>
 
-    <!-- Scene 3: Letter -->
-    <section class="scene" id="scene3">
-      <div class="letter-card">
-        <div class="letter-text" id="letterText">
-          <p class="letter-line">17 din pata nahi kaise nikal gaye... humne mazak kiya, lade, aapne daanta bhi aur maine aapki har baat suni.</p>
-          <p class="letter-line">Ek cheez genuinely puchni thi — kya main sach mein itna bura hoon ki aapko lage ki mere jaise kisi par trust nahi kiya ja sakta?</p>
-          <p class="letter-line">Wo bas ek friendly roast tha, mera intention aapko hurt karne ka bilkul nahi tha. Phir bhi, galti meri hi thi jo flow mein bol gaya.</p>
-          <p class="letter-line">I honestly don't want to lose this bond. Dil se sorry.</p>
-        </div>
-        <div class="btn-group" id="choiceBtns">
-          <button class="btn btn-primary" id="acceptBtn">Accept Apology (Maaf kar do)</button>
-          <button class="btn btn-secondary" id="punishBtn">Give him a punishment</button>
-        </div>
-      </div>
-    </section>
+      <button class="replay-btn px-5 py-2.5 rounded-full bg-white/80 hover:bg-white border border-[#DFD2C3] text-xs font-semibold uppercase tracking-wider text-[#6E5F52] shadow-sm transition active:scale-95">
+        Replay story
+      </button>
+    </div>
+  </section>
 
-    <!-- Scene 4A: Happy Ending -->
-    <section class="scene" id="sceneHappy">
-      <div class="end-card">
-        <h1 class="end-title">Thank you so much.</h1>
-        <p class="end-sub">Promise — no more unprovoked 'mean' comebacks. Ab wapas normal vibe pe chalte hain?</p>
+  <!-- ==================== SCENE 4B: PLAYFUL PUNISHMENT ENDING ==================== -->
+  <section id="scene-4b" class="scene z-10">
+    <div class="w-full max-w-sm flex flex-col items-center text-center">
+      
+      <!-- Brave / Playful Boy SVG -->
+      <div class="mb-2">
+        <svg width="110" height="128" viewBox="0 0 130 145" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="65" cy="56" r="46" fill="rgba(232, 200, 165, 0.28)"/>
+          <path d="M37 86 C37 70 49 64 65 64 C81 64 93 70 93 86 L90 130 H40 Z" fill="#222326"/>
+          <path d="M58 76 Q57 88 59 96" stroke="#E8E1D9" stroke-width="2" stroke-linecap="round"/>
+          <path d="M72 76 Q73 88 71 96" stroke="#E8E1D9" stroke-width="2" stroke-linecap="round"/>
+          <!-- Head -->
+          <path d="M35 60 C33 34 47 18 65 18 C83 18 97 34 95 60 C91 68 39 68 35 60Z" fill="#1A1B1D"/>
+          <circle cx="65" cy="48" r="21" fill="#F4D5BC"/>
+          <path d="M46 40 C47 26 57 23 66 24 C76 25 84 30 84 40 C78 34 71 32 65 35 C58 32 51 35 46 40Z" fill="#2A2421"/>
+          <!-- Ready-for-punishment eyes -->
+          <circle cx="57" cy="49" r="2.4" fill="#2E2520"/>
+          <circle cx="73" cy="49" r="2.4" fill="#2E2520"/>
+          <!-- Nervous-cute grin -->
+          <path d="M59 57 Q65 60 71 57" stroke="#7A5648" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <!-- Salute hand -->
+          <path d="M90 80 C102 70 106 54 96 42" stroke="#222326" stroke-width="11" stroke-linecap="round"/>
+          <circle cx="94" cy="40" r="5.5" fill="#F4D5BC"/>
+        </svg>
       </div>
-    </section>
 
-    <!-- Scene 4B: Punishment Ending -->
-    <section class="scene" id="scenePunish">
-      <div class="end-card">
-        <h1 class="end-title">Fair enough.</h1>
-        <p class="end-sub">Okay, I accept the punishment — tell me what it is:</p>
-        <div class="punish-list" id="punishList">
-          <button class="btn btn-secondary" data-choice="24 hours of you roasting me without comebacks">24 hours of you roasting me without comebacks</button>
-          <button class="btn btn-secondary" data-choice="No teasing you at all">No teasing you at all</button>
-          <button class="btn btn-secondary" data-choice="Agree to your everything">Agree to your everything</button>
-        </div>
-        <div class="confirmed-box" id="confirmedBox"></div>
+      <h2 class="font-hand text-3xl text-[#2F2620] mb-1">
+        Okay, I accept the punishment.
+      </h2>
+      <p class="text-sm text-[#6D5F53] mb-4">
+        Tell me what it is:
+      </p>
+
+      <!-- 3 Selectable Punishment Chips -->
+      <div class="w-full flex flex-col gap-2.5 text-left mb-4">
+        <button class="punish-card w-full p-3.5 rounded-2xl flex items-center gap-3 text-sm font-medium text-[#3A3028] active:scale-[0.98]" data-choice="24 hours of you roasting me without comebacks">
+          <span class="w-6 h-6 rounded-full border border-[#D4C3B0] flex items-center justify-center text-xs shrink-0 check-dot">1</span>
+          <span>24 hours of you roasting me without comebacks</span>
+        </button>
+        <button class="punish-card w-full p-3.5 rounded-2xl flex items-center gap-3 text-sm font-medium text-[#3A3028] active:scale-[0.98]" data-choice="No teasing you at all">
+          <span class="w-6 h-6 rounded-full border border-[#D4C3B0] flex items-center justify-center text-xs shrink-0 check-dot">2</span>
+          <span>No teasing you at all</span>
+        </button>
+        <button class="punish-card w-full p-3.5 rounded-2xl flex items-center gap-3 text-sm font-medium text-[#3A3028] active:scale-[0.98]" data-choice="Agree to your everything">
+          <span class="w-6 h-6 rounded-full border border-[#D4C3B0] flex items-center justify-center text-xs shrink-0 check-dot">3</span>
+          <span>Agree to your everything</span>
+        </button>
       </div>
-    </section>
-  </main>
+
+      <!-- Locked-In Confirmation Badge -->
+      <div id="punish-confirm" class="opacity-0 scale-95 transition-all duration-500 mb-4 px-4 py-2 rounded-full bg-[#EFE0CE] text-[#6B462D] text-xs font-semibold border border-[#E0C8AD]">
+        Punishment Locked In! Deal done.
+      </div>
+
+      <button class="replay-btn px-5 py-2.5 rounded-full bg-white/80 hover:bg-white border border-[#DFD2C3] text-xs font-semibold uppercase tracking-wider text-[#6E5F52] shadow-sm transition active:scale-95">
+        Replay story
+      </button>
+    </div>
+  </section>
 
   <script>
-    // Silent Vercel Serverless Logger
-    function logChoice(action, detail = "") {
-      fetch("/api/log", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action,
-          detail,
-          time: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
-        })
-      }).catch(() => {});
+    /* ============================================================
+       1. AMBIENT FLOATING DUST MOTES
+       ============================================================ */
+    (function createMotes() {
+      const layer = document.getElementById('motes-layer');
+      const count = 18;
+      for (let i = 0; i < count; i++) {
+        const m = document.createElement('div');
+        m.className = 'mote';
+        const size = 6 + Math.random() * 14;
+        m.style.width = `${size}px`;
+        m.style.height = `${size}px`;
+        m.style.left = `${Math.random() * 100}%`;
+        m.style.top = `${Math.random() * 100}%`;
+        m.style.setProperty('--dur', `${8 + Math.random() * 10}s`);
+        m.style.setProperty('--dx', `${(Math.random() - 0.5) * 40}px`);
+        m.style.setProperty('--dy', `${-15 - Math.random() * 35}px`);
+        m.style.setProperty('--op', `${0.25 + Math.random() * 0.4}`);
+        layer.appendChild(m);
+      }
+    })();
+
+    /* ============================================================
+       2. BUILT-IN WEB AUDIO API CALM PIANO / CHIME LOOP
+          Warm progression: Cmaj7 -> Am7 -> Fmaj7 -> G6
+       ============================================================ */
+    const MusicEngine = {
+      ctx: null,
+      master: null,
+      isPlaying: false,
+      isMuted: false,
+      timer: null,
+      step: 0,
+      chords: [
+        [261.63, 329.63, 392.00, 493.88], // Cmaj7
+        [220.00, 261.63, 329.63, 392.00], // Am7
+        [174.61, 220.00, 261.63, 329.63], // Fmaj7
+        [196.00, 246.94, 293.66, 329.63]  // G6
+      ],
+
+      init() {
+        if (this.ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        this.ctx = new AudioCtx();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0.0;
+        this.master.connect(this.ctx.destination);
+      },
+
+      playNote(freq, startTime, duration, volume = 0.12) {
+        if (!this.ctx || !this.master) return;
+        const osc = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sine';
+        osc2.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, startTime);
+        osc2.frequency.setValueAtTime(freq * 2, startTime);
+
+        const g2 = this.ctx.createGain();
+        g2.gain.value = 0.08;
+
+        // Soft attack, long warm decay (ambient piano feel)
+        gain.gain.setValueAtTime(0.0001, startTime);
+        gain.gain.linearRampToValueAtTime(volume, startTime + 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+        osc.connect(gain);
+        osc2.connect(g2);
+        g2.connect(gain);
+        gain.connect(this.master);
+
+        osc.start(startTime);
+        osc2.start(startTime);
+        osc.stop(startTime + duration + 0.1);
+        osc2.stop(startTime + duration + 0.1);
+      },
+
+      scheduleChord() {
+        if (!this.ctx || !this.isPlaying) return;
+        const chord = this.chords[this.step % this.chords.length];
+        const now = this.ctx.currentTime;
+
+        // Arpeggiate gently
+        chord.forEach((freq, idx) => {
+          this.playNote(freq, now + idx * 0.42, 3.6, idx === 0 ? 0.11 : 0.07);
+        });
+        // Add a delicate high chime note occasionally
+        if (this.step % 2 === 0) {
+          this.playNote(chord[3] * 2, now + 1.9, 2.8, 0.035);
+        }
+
+        this.step++;
+      },
+
+      start() {
+        try {
+          this.init();
+          if (!this.ctx) return;
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+          if (this.isPlaying) return;
+          this.isPlaying = true;
+          this.isMuted = false;
+
+          // Fade in master volume gently
+          this.master.gain.cancelScheduledValues(this.ctx.currentTime);
+          this.master.gain.setValueAtTime(Math.max(this.master.gain.value, 0.001), this.ctx.currentTime);
+          this.master.gain.linearRampToValueAtTime(0.6, this.ctx.currentTime + 1.5);
+
+          this.scheduleChord();
+          this.timer = setInterval(() => this.scheduleChord(), 3800);
+          updateAudioIcon(false);
+        } catch (e) {
+          console.warn('Audio init skipped:', e);
+        }
+      },
+
+      toggleMute() {
+        if (!this.isPlaying) {
+          this.start();
+          return;
+        }
+        this.isMuted = !this.isMuted;
+        const now = this.ctx.currentTime;
+        this.master.gain.cancelScheduledValues(now);
+        this.master.gain.setValueAtTime(Math.max(this.master.gain.value, 0.001), now);
+        this.master.gain.linearRampToValueAtTime(this.isMuted ? 0.0 : 0.6, now + 0.35);
+        updateAudioIcon(this.isMuted);
+      }
+    };
+
+    const audioToggleBtn = document.getElementById('audio-toggle');
+    const iconMuted = document.getElementById('icon-muted');
+    const iconPlaying = document.getElementById('icon-playing');
+
+    function updateAudioIcon(muted) {
+      if (muted) {
+        iconMuted.classList.remove('hidden');
+        iconPlaying.classList.add('hidden');
+      } else {
+        iconMuted.classList.add('hidden');
+        iconPlaying.classList.remove('hidden');
+      }
     }
 
-    // Soft ambient piano-like Web Audio loop
-    let audioCtx = null;
-    let isMuted = false;
-    let musicInterval = null;
-    const notes = [261.63, 329.63, 392.00, 493.88, 329.63, 293.66, 392.00, 440.00];
-    let noteIdx = 0;
+    audioToggleBtn.addEventListener('click', () => MusicEngine.toggleMute());
 
-    function playNote(freq) {
-      if (!audioCtx || isMuted) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.045, now + 0.25);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 2.5);
-    }
-
-    function startMusic() {
-      if (audioCtx) return;
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) return;
-      audioCtx = new AudioContext();
-      playNote(notes[noteIdx++ % notes.length]);
-      musicInterval = setInterval(() => {
-        playNote(notes[noteIdx++ % notes.length]);
-      }, 1700);
-    }
-
-    document.getElementById("muteBtn").addEventListener("click", () => {
-      isMuted = !isMuted;
-      document.getElementById("soundOnIcon").style.display = isMuted ? "none" : "block";
-      document.getElementById("soundOffIcon").style.display = isMuted ? "block" : "none";
-    });
+    /* ============================================================
+       3. SCENE NAVIGATION & INTERACTIONS
+       ============================================================ */
+    const scenes = {
+      s1: document.getElementById('scene-1'),
+      s2: document.getElementById('scene-2'),
+      s3: document.getElementById('scene-3'),
+      s4a: document.getElementById('scene-4a'),
+      s4b: document.getElementById('scene-4b')
+    };
 
     function showScene(id) {
-      document.querySelectorAll(".scene").forEach((s) => s.classList.remove("active"));
-      document.getElementById(id).classList.add("active");
+      Object.values(scenes).forEach(sc => sc.classList.remove('active'));
+      scenes[id].classList.add('active');
     }
 
-    // Scene 1 -> 2
-    const doorStage = document.getElementById("doorStage");
-    doorStage.addEventListener("click", () => {
-      startMusic();
-      doorStage.classList.add("open");
-      setTimeout(() => showScene("scene2"), 1050);
-    });
+    // Scene 1: Door Knock & Open
+    const door = document.getElementById('door');
+    let doorOpened = false;
 
-    // Scene 2 -> 3
-    document.getElementById("envelopeBtn").addEventListener("click", () => {
-      showScene("scene3");
-      const lines = document.querySelectorAll(".letter-line");
-      lines.forEach((line, i) => {
-        setTimeout(() => line.classList.add("show"), 300 + i * 950);
-      });
+    door.addEventListener('click', (e) => {
+      if (doorOpened) return;
+      doorOpened = true;
+
+      // Visual ripple
+      const rect = door.getBoundingClientRect();
+      const ring = document.createElement('div');
+      ring.className = 'ripple-ring';
+      ring.style.left = `${(e.clientX || rect.left + rect.width / 2) - rect.left}px`;
+      ring.style.top = `${(e.clientY || rect.top + rect.height / 2) - rect.top}px`;
+      door.appendChild(ring);
+      setTimeout(() => ring.remove(), 750);
+
+      // Start calm background music on first tap
+      MusicEngine.start();
+
+      // Open door 3D animation
+      door.classList.remove('knock-hint');
+      door.classList.add('open');
+
       setTimeout(() => {
-        document.getElementById("choiceBtns").classList.add("show");
-      }, 300 + lines.length * 950);
+        showScene('s2');
+      }, 1050);
     });
 
-    // Scene 3 choices
-    document.getElementById("acceptBtn").addEventListener("click", () => {
-      logChoice("Accepted Apology");
-      showScene("sceneHappy");
+    // Scene 2: Envelope Tap
+    const envelope = document.getElementById('envelope');
+    let envOpened = false;
+
+    envelope.addEventListener('click', () => {
+      if (envOpened) return;
+      envOpened = true;
+      envelope.classList.add('opening');
+
+      setTimeout(() => {
+        showScene('s3');
+        startLetterReveal();
+      }, 650);
     });
 
-    document.getElementById("punishBtn").addEventListener("click", () => {
-      logChoice("Opened Punishments");
-      showScene("scenePunish");
+    // Scene 3: Line-by-line Handwritten Letter Reveal
+    const letterLines = Array.from(document.querySelectorAll('.letter-line'));
+    const decisionBtns = document.getElementById('decision-buttons');
+    const tapSkipHint = document.getElementById('tap-skip-hint');
+    const letterBox = document.getElementById('letter-box');
+    let revealTimers = [];
+    let revealDone = false;
+
+    function finishReveal() {
+      if (revealDone) return;
+      revealDone = true;
+      revealTimers.forEach(t => clearTimeout(t));
+      letterLines.forEach(l => l.classList.add('show'));
+      tapSkipHint.style.opacity = '0';
+      setTimeout(() => {
+        decisionBtns.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      }, 250);
+    }
+
+    function startLetterReveal() {
+      revealTimers.forEach(t => clearTimeout(t));
+      revealTimers = [];
+      revealDone = false;
+      letterLines.forEach(l => l.classList.remove('show'));
+      tapSkipHint.style.opacity = '1';
+      decisionBtns.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+
+      const delays = [250, 1450, 2950, 4250, 5350, 6450];
+      letterLines.forEach((line, i) => {
+        const t = setTimeout(() => {
+          line.classList.add('show');
+          if (i === letterLines.length - 1) {
+            setTimeout(() => finishReveal(), 600);
+          }
+        }, delays[i] || i * 1100);
+        revealTimers.push(t);
+      });
+    }
+
+    // Quick tap letter to reveal all lines immediately
+    letterBox.addEventListener('click', () => {
+      if (!revealDone) finishReveal();
     });
 
-    // Punishment selection
-    document.querySelectorAll("#punishList button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const chosen = btn.getAttribute("data-choice");
-        logChoice("Punishment Selected", chosen);
-        document.getElementById("punishList").style.display = "none";
-        const box = document.getElementById("confirmedBox");
-        box.textContent = `Done. Locked in: "${chosen}" — ab bas wapas baat kar lo.`;
-        box.classList.add("show");
+    // Scene 4A: Happy Ending
+    document.getElementById('btn-accept').addEventListener('click', () => {
+      showScene('s4a');
+      launchPetals();
+    });
+
+    // Scene 4B: Playful Punishment Ending
+    document.getElementById('btn-punish').addEventListener('click', () => {
+      showScene('s4b');
+    });
+
+    const punishCards = document.querySelectorAll('.punish-card');
+    const punishConfirm = document.getElementById('punish-confirm');
+
+    punishCards.forEach(card => {
+      card.addEventListener('click', () => {
+        punishCards.forEach(c => {
+          c.classList.remove('selected');
+          c.querySelector('.check-dot').textContent = c.dataset.index || c.querySelector('.check-dot').dataset.num;
+          c.querySelector('.check-dot').style.background = 'transparent';
+          c.querySelector('.check-dot').style.color = 'inherit';
+        });
+        card.classList.add('selected');
+        const dot = card.querySelector('.check-dot');
+        if (!dot.dataset.num) dot.dataset.num = dot.textContent;
+        dot.textContent = '✓';
+        dot.style.background = '#C88A65';
+        dot.style.color = '#FFFFFF';
+        dot.style.borderColor = '#C88A65';
+
+        punishConfirm.classList.remove('opacity-0', 'scale-95');
+        punishConfirm.classList.add('opacity-100', 'scale-100');
       });
     });
+
+    // Store initial numbers for punishment cards
+    document.querySelectorAll('.check-dot').forEach((d, idx) => d.dataset.num = idx + 1);
+
+    // Replay buttons
+    document.querySelectorAll('.replay-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        doorOpened = false;
+        envOpened = false;
+        door.classList.remove('open');
+        door.classList.add('knock-hint');
+        envelope.classList.remove('opening');
+        punishConfirm.classList.add('opacity-0', 'scale-95');
+        punishConfirm.classList.remove('opacity-100', 'scale-100');
+        punishCards.forEach(c => {
+          c.classList.remove('selected');
+          const dot = c.querySelector('.check-dot');
+          dot.textContent = dot.dataset.num;
+          dot.style.background = 'transparent';
+          dot.style.color = 'inherit';
+          dot.style.borderColor = '#D4C3B0';
+        });
+        stopPetals();
+        showScene('s1');
+      });
+    });
+
+    /* ============================================================
+       4. GENTLE WARM PETAL / HEART CONFETTI (Happy Ending)
+       ============================================================ */
+    const canvas = document.getElementById('petal-canvas');
+    const ctx = canvas.getContext('2d');
+    let petals = [];
+    let petalAnim = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function launchPetals() {
+      petals = [];
+      const colors = ['#E8A88C', '#F2C9A8', '#D9836A', '#F7DFC2', '#E5B299'];
+      for (let i = 0; i < 48; i++) {
+        petals.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * canvas.height * 0.5,
+          size: 5 + Math.random() * 6,
+          speedY: 1.1 + Math.random() * 1.8,
+          speedX: (Math.random() - 0.5) * 1.2,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.04,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          isHeart: Math.random() > 0.45,
+          alpha: 0.75 + Math.random() * 0.25
+        });
+      }
+      if (petalAnim) cancelAnimationFrame(petalAnim);
+      animatePetals();
+    }
+
+    function drawHeart(x, y, s, color, rot, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.35);
+      ctx.bezierCurveTo(-s, -s * 0.4, -s * 0.5, -s * 1.1, 0, -s * 0.4);
+      ctx.bezierCurveTo(s * 0.5, -s * 1.1, s, -s * 0.4, 0, s * 0.35);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animatePetals() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let active = 0;
+      petals.forEach(p => {
+        p.y += p.speedY;
+        p.x += p.speedX + Math.sin(p.y * 0.02) * 0.45;
+        p.rot += p.rotSpeed;
+        if (p.y < canvas.height + 30) active++;
+
+        if (p.isHeart) {
+          drawHeart(p.x, p.y, p.size, p.color, p.rot, p.alpha);
+        } else {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size * 0.7, p.size * 0.42, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      });
+
+      if (active > 0) {
+        petalAnim = requestAnimationFrame(animatePetals);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function stopPetals() {
+      if (petalAnim) cancelAnimationFrame(petalAnim);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
   </script>
 </body>
 </html>
