@@ -427,4 +427,145 @@
     </section>
 
     <!-- Scene 3: Letter -->
-    <section
+    <section class="scene" id="scene3">
+      <div class="letter-card">
+        <div class="letter-text" id="letterText">
+          <p class="letter-line">17 din pata nahi kaise nikal gaye... humne mazak kiya, lade, aapne daanta bhi aur maine aapki har baat suni.</p>
+          <p class="letter-line">Ek cheez genuinely puchni thi — kya main sach mein itna bura hoon ki aapko lage ki mere jaise kisi par trust nahi kiya ja sakta?</p>
+          <p class="letter-line">Wo bas ek friendly roast tha, mera intention aapko hurt karne ka bilkul nahi tha. Phir bhi, galti meri hi thi jo flow mein bol gaya.</p>
+          <p class="letter-line">I honestly don't want to lose this bond. Dil se sorry.</p>
+        </div>
+        <div class="btn-group" id="choiceBtns">
+          <button class="btn btn-primary" id="acceptBtn">Accept Apology (Maaf kar do)</button>
+          <button class="btn btn-secondary" id="punishBtn">Give him a punishment</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scene 4A: Happy Ending -->
+    <section class="scene" id="sceneHappy">
+      <div class="end-card">
+        <h1 class="end-title">Thank you so much.</h1>
+        <p class="end-sub">Promise — no more unprovoked 'mean' comebacks. Ab wapas normal vibe pe chalte hain?</p>
+      </div>
+    </section>
+
+    <!-- Scene 4B: Punishment Ending -->
+    <section class="scene" id="scenePunish">
+      <div class="end-card">
+        <h1 class="end-title">Fair enough.</h1>
+        <p class="end-sub">Okay, I accept the punishment — tell me what it is:</p>
+        <div class="punish-list" id="punishList">
+          <button class="btn btn-secondary" data-choice="24 hours of you roasting me without comebacks">24 hours of you roasting me without comebacks</button>
+          <button class="btn btn-secondary" data-choice="No teasing you at all">No teasing you at all</button>
+          <button class="btn btn-secondary" data-choice="Agree to your everything">Agree to your everything</button>
+        </div>
+        <div class="confirmed-box" id="confirmedBox"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Silent Vercel Serverless Logger
+    function logChoice(action, detail = "") {
+      fetch("/api/log", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action,
+          detail,
+          time: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
+        })
+      }).catch(() => {});
+    }
+
+    // Soft ambient piano-like Web Audio loop
+    let audioCtx = null;
+    let isMuted = false;
+    let musicInterval = null;
+    const notes = [261.63, 329.63, 392.00, 493.88, 329.63, 293.66, 392.00, 440.00];
+    let noteIdx = 0;
+
+    function playNote(freq) {
+      if (!audioCtx || isMuted) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.045, now + 0.25);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 2.5);
+    }
+
+    function startMusic() {
+      if (audioCtx) return;
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      audioCtx = new AudioContext();
+      playNote(notes[noteIdx++ % notes.length]);
+      musicInterval = setInterval(() => {
+        playNote(notes[noteIdx++ % notes.length]);
+      }, 1700);
+    }
+
+    document.getElementById("muteBtn").addEventListener("click", () => {
+      isMuted = !isMuted;
+      document.getElementById("soundOnIcon").style.display = isMuted ? "none" : "block";
+      document.getElementById("soundOffIcon").style.display = isMuted ? "block" : "none";
+    });
+
+    function showScene(id) {
+      document.querySelectorAll(".scene").forEach((s) => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    // Scene 1 -> 2
+    const doorStage = document.getElementById("doorStage");
+    doorStage.addEventListener("click", () => {
+      startMusic();
+      doorStage.classList.add("open");
+      setTimeout(() => showScene("scene2"), 1050);
+    });
+
+    // Scene 2 -> 3
+    document.getElementById("envelopeBtn").addEventListener("click", () => {
+      showScene("scene3");
+      const lines = document.querySelectorAll(".letter-line");
+      lines.forEach((line, i) => {
+        setTimeout(() => line.classList.add("show"), 300 + i * 950);
+      });
+      setTimeout(() => {
+        document.getElementById("choiceBtns").classList.add("show");
+      }, 300 + lines.length * 950);
+    });
+
+    // Scene 3 choices
+    document.getElementById("acceptBtn").addEventListener("click", () => {
+      logChoice("Accepted Apology");
+      showScene("sceneHappy");
+    });
+
+    document.getElementById("punishBtn").addEventListener("click", () => {
+      logChoice("Opened Punishments");
+      showScene("scenePunish");
+    });
+
+    // Punishment selection
+    document.querySelectorAll("#punishList button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const chosen = btn.getAttribute("data-choice");
+        logChoice("Punishment Selected", chosen);
+        document.getElementById("punishList").style.display = "none";
+        const box = document.getElementById("confirmedBox");
+        box.textContent = `Done. Locked in: "${chosen}" — ab bas wapas baat kar lo.`;
+        box.classList.add("show");
+      });
+    });
+  </script>
+</body>
+</html>
